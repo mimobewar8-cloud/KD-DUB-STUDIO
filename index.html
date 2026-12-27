@@ -1,0 +1,426 @@
+
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KD DUB STUDIO</title>
+<style>
+*{box-sizing:border-box}
+:root{--gold:#e8b54c;--panel:#191720;--line:#393440}
+body{
+ margin:0;color:white;font-family:Arial,sans-serif;
+ background:radial-gradient(ellipse at top,#24202b 0%,#0c0b11 55%);
+ letter-spacing:.2px
+}
+button{
+ border:0;border-radius:11px;padding:12px;background:var(--gold);
+ color:#17120a;font-weight:bold;cursor:pointer;transition:.2s
+}
+button:active{transform:scale(.96)}
+input,textarea{
+ width:100%;padding:12px;margin:7px 0;background:#111016;
+ color:white;border:1px solid #48404e;border-radius:11px
+}
+input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+header{
+ height:58px;background:rgba(20,18,25,.96);
+ backdrop-filter:blur(14px);border-bottom:1px solid #55452b;
+ display:flex;align-items:center;justify-content:space-between;padding:0 15px
+}
+.logo{font-size:19px;font-weight:900;letter-spacing:1px}
+.logo span{color:var(--gold)}
+main{max-width:800px;margin:auto;padding:15px 12px 105px}
+.page{display:none}
+.page.active{display:block}
+h2{font-size:22px;font-weight:800;margin:10px 0 14px}
+h3{font-size:15px;color:var(--gold);letter-spacing:.3px}
+p{font-size:12px;color:#aaa;line-height:1.6}
+.card,.recordCard,.toolPanel{
+ background:linear-gradient(145deg,#211e29,#15131b);
+ border:1px solid #39323f;border-radius:17px;
+ box-shadow:0 8px 24px #0005
+}
+.card{padding:12px;margin:9px 0}
+.videoCard{border-color:#65502e;padding:9px}
+#player{
+ width:100%;height:310px;max-height:44vh;object-fit:contain;
+ background:#000;border:1px solid #393440;border-radius:13px;
+ box-shadow:0 5px 20px #0008
+}
+.row{display:flex;gap:7px}
+.row button{flex:1}
+.secondary{background:#302c38;color:white;border:1px solid #504958}
+.recordCard{
+ background:linear-gradient(145deg,#292316,#17151b);
+ border:1px solid #a27b35;padding:13px 12px;margin:8px 0;text-align:center
+}
+.recordCard h3{font-size:16px;margin:3px}
+.timer{
+ font-size:34px;font-weight:800;color:var(--gold);
+ padding:9px;text-shadow:0 0 18px #e8b54c55
+}
+.recordButtons{display:flex;gap:7px}
+.recordButtons button{flex:1;padding:13px 3px;font-size:13px}
+#recBtn{box-shadow:0 0 15px #e8b54c33}
+.stop{background:#b83249;color:white}
+.toolGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.toolGrid button{
+ min-height:76px;border-radius:13px;
+ background:linear-gradient(145deg,#292530,#1a1820);
+ color:#bbb;border:1px solid #393440;padding:10px 3px;
+ font-size:11px;line-height:1.5
+}
+.toolGrid button span{display:block;font-size:21px}
+.toolGrid button.selected{
+ background:#3a3020;border:1px solid var(--gold);
+ color:var(--gold);box-shadow:0 0 14px #e8b54c22
+}
+.toolPanel{display:none;padding:13px;margin:9px 0;border-color:#65502e}
+.toolPanel.active{display:block}
+.tabs{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ background:rgba(20,18,25,.97);backdrop-filter:blur(15px);
+ border-top:1px solid #55452b;box-shadow:0 -5px 20px #0005;
+ display:flex;padding:7px 2px calc(7px + env(safe-area-inset-bottom))
+}
+.tabs button{
+ flex:1;background:transparent;color:#999;padding:7px 1px;
+ font-size:10px;line-height:1.7
+}
+.tabs button.active{color:var(--gold);text-shadow:0 0 12px #e8b54c66}
+.welcome{
+ position:fixed;inset:0;z-index:30;display:flex;
+ align-items:center;justify-content:center;text-align:center;padding:25px;
+ background:radial-gradient(ellipse at center,#292113 0%,#0c0b11 65%)
+}
+.welcomeBox{width:100%;max-width:420px}
+.welcomeLogo{
+ font-size:32px;font-weight:900;letter-spacing:2px;
+ text-shadow:0 5px 25px #e8b54c33
+}
+.welcomeLogo span{color:var(--gold)}
+.welcome button{width:100%;margin-top:25px;padding:16px;font-size:16px;border-radius:13px;box-shadow:0 5px 20px #e8b54c33}
+.production{
+ background:#211e29;border:1px solid #51412b;
+ border-radius:13px;padding:12px;margin:10px 0
+}
+.production audio{width:100%}
+a{color:var(--gold)}
+@media(max-width:480px){
+ #player{height:290px;max-height:42vh}
+ main{padding-left:10px;padding-right:10px}
+ .toolGrid button{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="welcome" id="welcome">
+ <div class="welcomeBox">
+  <div class="welcomeLogo">KD <span>DUB STUDIO</span></div>
+  <h2>بخێرهاتی ژبو کەیدی کرد</h2>
+  <p>شوێنێ تە بۆ دوبلاژکرن و چێکرنا بەرهەمێن تە.</p>
+  <button onclick="enterApp()">دیڤدا ←</button>
+ </div>
+</div>
+
+<header>
+ <div class="logo">KD <span>DUB</span> STUDIO</div>
+ <span style="color:var(--gold);font-size:11px">● STUDIO</span>
+</header>
+
+<main>
+
+<section id="videoPage" class="page active">
+ <h2>🎬 Video Studio</h2>
+
+ <div class="card videoCard">
+  <h3>هەلبژارتنا ڤیدیۆیێ</h3>
+  <input type="file" id="videoFile" accept="video/*">
+  <video id="player" controls playsinline></video>
+  <p id="videoInfo">ڤیدیۆیەکێ هەلبژێرە بۆ دەستپێکرنێ.</p>
+ </div>
+
+ <div class="recordCard">
+  <h3>🎙️ Voice Recording</h3>
+  <div class="timer" id="timer">00:00</div>
+  <p id="recordStatus">ئامادەیە بۆ تۆمارکرن</p>
+  <div class="recordButtons">
+   <button id="recBtn" onclick="startRec()">● REC</button>
+   <button class="secondary" id="pauseBtn" onclick="pauseRec()" disabled>Ⅱ Pause</button>
+   <button class="stop" id="stopBtn" onclick="stopRec()" disabled>■ Stop</button>
+  </div>
+  <audio id="recordedAudio" controls style="display:none;margin-top:12px;width:100%"></audio>
+  <p><a id="downloadAudio" download="KD-DUB-VOICE.webm" style="display:none">⬇ Download Recording</a></p>
+ </div>
+
+ <h3>🎚️ Recording Tools</h3>
+ <div class="toolGrid">
+  <button class="selected" onclick="showTool('recordHelp',this)"><span>🎙️</span>Record</button>
+  <button onclick="showTool('noiseTool',this)"><span>🎚️</span>Noise</button>
+  <button onclick="showTool('voiceTool',this)"><span>🗣️</span>Remove Voice</button>
+  <button onclick="showTool('musicTool',this)"><span>🎵</span>Remove Music</button>
+  <button onclick="showTool('audioTool',this)"><span>♫</span>Add Audio</button>
+  <button onclick="showTool('scriptTool',this)"><span>📝</span>Script</button>
+ </div>
+
+ <div id="recordHelp" class="toolPanel active">
+  <h3>🎙️ Voice Recording</h3>
+  <p>ڤیدیۆیێ ل سەرەوە ڤەکە، پاشی دەست ب تۆمارکرنا دەنگێ خۆ بکە.</p>
+ </div>
+
+ <div id="noiseTool" class="toolPanel">
+  <h3>🎚️ Noise Reduction</h3>
+  <p>سافی کرنا دەنگ و کەمکرنا دەنگێ پاشبنەمایێ.</p>
+  <button onclick="aiNotice()">Noise Reduction</button>
+ </div>
+
+ <div id="voiceTool" class="toolPanel">
+  <h3>🗣️ Remove Character Voice</h3>
+  <p>ژێبرنا دەنگێ کارەکتەری و هێشتنا موزیکێ.</p>
+  <button onclick="aiNotice()">Remove Voice</button>
+ </div>
+
+ <div id="musicTool" class="toolPanel">
+  <h3>🎵 Remove Music</h3>
+  <p>ژێبرنا سترانێ و هێشتنا دەنگێ کارەکتەری.</p>
+  <button onclick="aiNotice()">Remove Music</button>
+ </div>
+
+ <div id="audioTool" class="toolPanel">
+  <h3>♫ Add Audio</h3>
+  <input type="file" id="audioFile" accept="audio/*">
+  <audio id="audioPlayer" controls style="display:none;width:100%"></audio>
+ </div>
+
+ <div id="scriptTool" class="toolPanel">
+  <h3>📝 Dubbing Script</h3>
+  <textarea id="script" rows="4" placeholder="دەقێ دوبلاژێ ل ڤێرێ بنڤیسە..."></textarea>
+  <button onclick="saveScript()">Save Script</button>
+ </div>
+</section>
+
+<section id="socialVideos" class="page">
+ <h2>🌐 Social Videos</h2>
+ <div class="card">
+  <h3>ڤیدیۆیێن سوشیال میدیا</h3>
+  <p>پلاتفۆرمێن ڤیدیۆیێ ڤەکە.</p>
+  <button class="secondary" onclick="go('https://www.tiktok.com/')">TikTok</button>
+  <button class="secondary" onclick="go('https://www.youtube.com/')">YouTube</button>
+  <button class="secondary" onclick="go('https://www.instagram.com/')">Instagram</button>
+  <button class="secondary" onclick="go('https://www.facebook.com/')">Facebook</button>
+ </div>
+</section>
+
+<section id="kdSocial" class="page">
+ <h2>📱 KD Social</h2>
+ <div class="card">
+  <h3>Post Video</h3>
+  <input type="file" id="postFile" accept="video/*">
+  <textarea id="postCaption" rows="3" placeholder="تێبینی بۆ ڤیدیۆیێ..."></textarea>
+  <button onclick="createPost()">Add Post</button>
+ </div>
+ <div class="card">
+  <h3>My Posts</h3>
+  <div id="posts"><p>هێشتا پوستەک نینە.</p></div>
+ </div>
+ <div class="card">
+  <h3>My Productions</h3>
+  <div id="productionList"><p>بەرهەمێن تە دێ ل ڤێرێ دیار بن.</p></div>
+ </div>
+</section>
+
+<section id="settingsPage" class="page">
+ <h2>⚙️ Settings</h2>
+ <div class="card">
+  <h3>Profile</h3>
+  <input id="userName" placeholder="ناڤێ تە">
+  <input id="userEmail" type="email" placeholder="Gmail">
+  <button onclick="saveSettings()">Save Settings</button>
+ </div>
+ <div class="card">
+  <h3>About KD DUB STUDIO</h3>
+  <p>Studio بۆ تۆمارکرنا دەنگی و بەرهەمهێنانێ.</p>
+ </div>
+</section>
+
+</main>
+
+<nav class="tabs">
+ <button class="active" data-page="videoPage" onclick="openPage('videoPage')">🎬<br>Video Studio</button>
+ <button data-page="socialVideos" onclick="openPage('socialVideos')">🌐<br>Social Videos</button>
+ <button data-page="kdSocial" onclick="openPage('kdSocial')">📱<br>KD Social</button>
+ <button data-page="settingsPage" onclick="openPage('settingsPage')">⚙️<br>Settings</button>
+</nav>
+
+<script>
+let recorder=null,stream=null,chunks=[],voiceURL=null;
+let started=0,elapsed=0,timerLoop=null;
+const player=document.getElementById('player');
+
+function enterApp(){
+ document.getElementById('welcome').style.display='none';
+}
+
+function openPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.tabs button').forEach(b=>{
+  b.classList.toggle('active',b.dataset.page===id);
+ });
+ window.scrollTo(0,0);
+}
+
+function showTool(id,button){
+ document.querySelectorAll('.toolPanel').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.toolGrid button').forEach(b=>b.classList.remove('selected'));
+ button.classList.add('selected');
+}
+
+function fmt(t){
+ return String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0');
+}
+
+document.getElementById('videoFile').onchange=e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ player.src=URL.createObjectURL(f);
+ player.load();
+ document.getElementById('videoInfo').textContent=f.name;
+};
+
+async function startRec(){
+ if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){
+  alert('ڤێ ئەپێ ل Safari و HTTPS ڤەکە.');
+  return;
+ }
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:true});
+  chunks=[];
+  recorder=new MediaRecorder(stream);
+  recorder.ondataavailable=e=>{
+   if(e.data.size)chunks.push(e.data);
+  };
+  recorder.onstop=()=>{
+   const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+   if(voiceURL)URL.revokeObjectURL(voiceURL);
+   voiceURL=URL.createObjectURL(blob);
+   const audio=document.getElementById('recordedAudio');
+   audio.src=voiceURL;
+   audio.style.display='block';
+   const link=document.getElementById('downloadAudio');
+   link.href=voiceURL;
+   link.style.display='inline-block';
+   addProduction(voiceURL);
+   stream.getTracks().forEach(t=>t.stop());
+  };
+  recorder.start();
+  started=Date.now();
+  elapsed=0;
+  timerLoop=setInterval(()=>{
+   document.getElementById('timer').textContent=fmt(elapsed+(Date.now()-started)/1000);
+  },250);
+  document.getElementById('recBtn').disabled=true;
+  document.getElementById('pauseBtn').disabled=false;
+  document.getElementById('stopBtn').disabled=false;
+  document.getElementById('recordStatus').textContent='● تۆمارکرن دچیتە پێش';
+ }catch(e){
+  alert('مۆڵەتا مایکروفۆنێ بدە.');
+ }
+}
+
+function pauseRec(){
+ if(!recorder)return;
+ if(recorder.state==='recording'){
+  recorder.pause();
+  elapsed+=(Date.now()-started)/1000;
+  clearInterval(timerLoop);
+  document.getElementById('pauseBtn').textContent='▶ Continue';
+  document.getElementById('recordStatus').textContent='راوەستیایە';
+ }else if(recorder.state==='paused'){
+  recorder.resume();
+  started=Date.now();
+  timerLoop=setInterval(()=>{
+   document.getElementById('timer').textContent=fmt(elapsed+(Date.now()-started)/1000);
+  },250);
+  document.getElementById('pauseBtn').textContent='Ⅱ Pause';
+  document.getElementById('recordStatus').textContent='تۆمارکرن بەردەوامە';
+ }
+}
+
+function stopRec(){
+ if(!recorder||recorder.state==='inactive')return;
+ if(recorder.state==='recording')elapsed+=(Date.now()-started)/1000;
+ recorder.stop();
+ clearInterval(timerLoop);
+ document.getElementById('timer').textContent=fmt(elapsed);
+ document.getElementById('recBtn').disabled=false;
+ document.getElementById('pauseBtn').disabled=true;
+ document.getElementById('stopBtn').disabled=true;
+ document.getElementById('recordStatus').textContent='تۆمارکرن تەمام بوو ✓';
+}
+
+function addProduction(url){
+ const list=document.getElementById('productionList');
+ if(list.querySelector('p'))list.innerHTML='';
+ const box=document.createElement('div');
+ box.className='production';
+ const audio=document.createElement('audio');
+ audio.controls=true;
+ audio.src=url;
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='KD-DUB-VOICE.webm';
+ link.textContent='⬇ Download Voice';
+ box.append(audio,link);
+ list.prepend(box);
+}
+
+document.getElementById('audioFile').onchange=e=>{
+ const f=e.target.files[0];
+ if(!f)return;
+ const a=document.getElementById('audioPlayer');
+ a.src=URL.createObjectURL(f);
+ a.style.display='block';
+};
+
+function saveScript(){
+ localStorage.setItem('kdScript',document.getElementById('script').value);
+ alert('دەق پاشەکەفت بوو ✓');
+}
+document.getElementById('script').value=localStorage.getItem('kdScript')||'';
+
+function aiNotice(){
+ alert('ئەم ئامرازە پێدڤی بە AI Server هەیە. هێشتا نەچالاکە.');
+}
+
+function go(url){window.open(url,'_blank')}
+
+function createPost(){
+ const f=document.getElementById('postFile').files[0];
+ if(!f){alert('ڤیدیۆیەکێ هەلبژێرە.');return;}
+ const url=URL.createObjectURL(f);
+ const posts=document.getElementById('posts');
+ if(posts.querySelector('p'))posts.innerHTML='';
+ const box=document.createElement('div');
+ box.className='production';
+ const v=document.createElement('video');
+ v.src=url;v.controls=true;v.playsInline=true;
+ const p=document.createElement('p');
+ p.textContent=document.getElementById('postCaption').value;
+ box.append(v,p);
+ posts.prepend(box);
+}
+
+function saveSettings(){
+ localStorage.setItem('kdName',document.getElementById('userName').value);
+ localStorage.setItem('kdEmail',document.getElementById('userEmail').value);
+ alert('Settings پاشەکەفت بوون ✓');
+}
+document.getElementById('userName').value=localStorage.getItem('kdName')||'';
+document.getElementById('userEmail').value=localStorage.getItem('kdEmail')||'';
+</script>
+</body>
+</html>
