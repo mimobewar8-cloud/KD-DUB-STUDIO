@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="ku">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KD DUB STUDIO</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #080b10;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+.page {
+  min-height: 100vh;
+  padding: 35px 22px;
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+}
+.page.active { display: flex; }
+.logo {
+  font-size: 35px;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 15px;
+}
+.logo span { color: #e5b84b; }
+.sub {
+  text-align: center;
+  color: #9299a6;
+  margin-bottom: 35px;
+}
+h1 { text-align: center; font-size: 27px; }
+p { color: #aeb5c1; text-align: center; }
+input, textarea {
+  width: 100%;
+  padding: 16px;
+  margin: 10px 0;
+  background: #171d27;
+  border: 1px solid #343d4c;
+  border-radius: 10px;
+  color: white;
+  font-size: 16px;
+}
+button {
+  width: 100%;
+  padding: 16px;
+  margin-top: 15px;
+  background: #e5b84b;
+  border: none;
+  border-radius: 10px;
+  font-weight: bold;
+  font-size: 16px;
+  color: #080b10;
+}
+.secondary {
+  background: #202735;
+  color: white;
+}
+.card {
+  background: #151b25;
+  border: 1px solid #303949;
+  border-radius: 14px;
+  padding: 18px;
+  margin: 10px 0;
+}
+.card h3 { margin-top: 0; }
+video {
+  width: 100%;
+  border-radius: 12px;
+  background: black;
+  margin-top: 12px;
+}
+.nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: none;
+  justify-content: space-around;
+  background: #151b25;
+  padding: 12px 3px;
+  border-top: 1px solid #343d4c;
+}
+.nav button {
+  width: 24%;
+  padding: 12px 3px;
+  margin: 0;
+  background: transparent;
+  color: white;
+  font-size: 12px;
+}
+.nav button.selected { color: #e5b84b; }
+#recordStatus { color: #e5b84b; }
+</style>
+</head>
+
+<body>
+
+<!-- WELCOME -->
+<section class="page active" id="welcome">
+  <div class="logo">KD <span>DUB</span> STUDIO</div>
+  <p class="sub">YOUR VOICE. YOUR STUDIO.</p>
+  <h1>بخێرهاتی ژبو کەیدی کرد</h1>
+  <p>شوێنەکێ تایبەت بۆ دوبلاژکرنا دراما و فیلمان.</p>
+  <button onclick="showPage('question')">دیڤدا ←</button>
+</section>
+
+<!-- QUESTION -->
+<section class="page" id="question">
+  <div class="logo">KD <span>DUB</span> STUDIO</div>
+  <h1>ل کیڤە تە گوهل ڤی بەرنامەی بویە؟</h1>
+  <input id="source" placeholder="وەڵامێ خۆ بنڤیسە">
+  <button onclick="showPage('profile')">دیڤدا ←</button>
+</section>
+
+<!-- PROFILE -->
+<section class="page" id="profile">
+  <div class="logo">KD <span>DUB</span> STUDIO</div>
+  <h1>ناڤێ تە چییە؟</h1>
+  <input id="username" placeholder="ناڤێ تە">
+  <button onclick="enterStudio()">چوونە ژوور ←</button>
+</section>
+
+<!-- MAIN STUDIO -->
+<section class="page" id="studio">
+  <div class="logo">KD <span>DUB</span></div>
+  <h1 id="welcomeUser">بخێرهاتی!</h1>
+  <p>ستودیۆیا تایبەت بۆ دوبلاژ</p>
+
+  <div class="card">
+    <h3>🎬 دوبلاژا نوی</h3>
+    <p>ڤیدیۆیەک هەلبژێرە و دەست ب دوبلاژێ بکە.</p>
+    <button onclick="showPage('video')">دەستپێبکە</button>
+  </div>
+
+  <div class="card">
+    <h3>🎙️ تۆمارکرنا دەنگی</h3>
+    <p>دەنگێ خۆ تۆمار بکە.</p>
+    <button onclick="showPage('record')">تۆمارکرن</button>
+  </div>
+</section>
+
+<!-- VIDEO -->
+<section class="page" id="video">
+  <h1>🎬 ڤیدیۆ</h1>
+  <div class="card">
+    <p>ڤیدیۆیا خۆ هەلبژێرە</p>
+    <input type="file" id="videoFile" accept="video/*">
+    <video id="videoPlayer" controls playsinline></video>
+  </div>
+  <button class="secondary" onclick="showPage('studio')">گەڕانەوە</button>
+</section>
+
+<!-- RECORD -->
+<section class="page" id="record">
+  <h1>🎙️ ستودیۆیا دەنگی</h1>
+  <div class="card">
+    <p>دەنگێ خۆ تۆمار بکە</p>
+    <p id="recordStatus">ئامادەیە بۆ تۆمارکرن</p>
+    <button onclick="startRecording()">● دەستپێکرنا تۆمارێ</button>
+    <button class="secondary" onclick="stopRecording()">■ راوەستاندن</button>
+    <audio id="audioPlayer" controls style="width:100%;margin-top:20px"></audio>
+  </div>
+  <button class="secondary" onclick="showPage('studio')">گەڕانەوە</button>
+</section>
+
+<!-- SCRIPT -->
+<section class="page" id="script">
+  <h1>📝 دەقی دوبلاژێ</h1>
+  <div class="card">
+    <textarea id="scriptText" rows="10"
+      placeholder="دەقێ دوبلاژێ ل ڤێرێ بنڤیسە..."></textarea>
+    <button onclick="saveScript()">پاشەکەفتکرن</button>
+    <p id="saveStatus"></p>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="page" id="settings">
+  <h1>⚙️ ڕێکخستن</h1>
+  <div class="card">
+    <h3>KD DUB STUDIO</h3>
+    <p>وەشانا 1.0</p>
+    <p>دروستکری: KD KRD</p>
+  </div>
+</section>
+
+<!-- BOTTOM MENU -->
+<nav class="nav" id="navigation">
+  <button onclick="showPage('studio')" id="nav-studio">🏠<br>سەرەکی</button>
+  <button onclick="showPage('video')" id="nav-video">🎬<br>ڤیدیۆ</button>
+  <button onclick="showPage('script')" id="nav-script">📝<br>دەق</button>
+  <button onclick="showPage('settings')" id="nav-settings">⚙️<br>ڕێکخستن</button>
+</nav>
+
+<script>
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p =>
+    p.classList.remove('active')
+  );
+  document.getElementById(id).classList.add('active');
+
+  const main = ['studio','video','script','settings','record'];
+  document.getElementById('navigation').style.display =
+    main.includes(id) ? 'flex' : 'none';
+
+  document.querySelectorAll('.nav button').forEach(b =>
+    b.classList.remove('selected')
+  );
+
+  const nav = document.getElementById('nav-' + id);
+  if(nav) nav.classList.add('selected');
+}
+
+function enterStudio() {
+  const name = document.getElementById('username').value.trim();
+  if(!name) {
+    alert('تکایە ناڤێ خۆ بنڤیسە');
+    return;
+  }
+  document.getElementById('welcomeUser').textContent =
+    'بخێرهاتی ' + name + '!';
+  showPage('studio');
+}
+
+document.getElementById('videoFile').addEventListener('change', function() {
+  const file = this.files[0];
+  if(file) {
+    const url = URL.createObjectURL(file);
+    document.getElementById('videoPlayer').src = url;
+  }
+});
+
+let recorder;
+let chunks = [];
+
+async function startRecording() {
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    chunks = [];
+    recorder = new MediaRecorder(stream);
+
+    recorder.ondataavailable = e => chunks.push(e.data);
+
+    recorder.onstop = () => {
+      const blob = new Blob(chunks, {type: recorder.mimeType});
+      document.getElementById('audioPlayer').src =
+        URL.createObjectURL(blob);
+      stream.getTracks().forEach(track => track.stop());
+      document.getElementById('recordStatus').textContent =
+        'تۆمارکرن تەمام بوو';
+    };
+
+    recorder.start();
+    document.getElementById('recordStatus').textContent =
+      '● تۆمارکرن دچیتە پێش...';
+  } catch(error) {
+    alert('نەشێین دەنگ تۆمار بکەین. مۆڵەتا مایکروفۆنێ پشکنە.');
+  }
+}
+
+function stopRecording() {
+  if(recorder && recorder.state === 'recording') {
+    recorder.stop();
+  }
+}
+
+function saveScript() {
+  const text = document.getElementById('scriptText').value;
+  localStorage.setItem('kd_script', text);
+  document.getElementById('saveStatus').textContent =
+    'دەق هاتە پاشەکەفتکرن ✓';
+}
+
+document.getElementById('scriptText').value =
+  localStorage.getItem('kd_script') || '';
+</script>
+
+</body>
+</html>
